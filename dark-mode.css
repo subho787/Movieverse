@@ -1,0 +1,155 @@
+/* ============================================
+   Light Mode Override
+   Toggle between dark (default) and light
+   ============================================ */
+
+body.light-mode {
+    --bg-primary: #f5f5fa;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #eeeef5;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f0f0f8;
+    --bg-input: #f0f0f8;
+    --bg-modal: rgba(0, 0, 0, 0.5);
+
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a6a;
+    --text-muted: #8888a0;
+    --text-link: #6c5ce7;
+
+    --accent-primary: #6c5ce7;
+    --accent-secondary: #e94560;
+    --accent-tertiary: #0f3460;
+    --accent-success: #00b894;
+    --accent-warning: #f39c12;
+    --accent-danger: #e74c3c;
+    --accent-info: #0984e3;
+
+    --gradient-primary: linear-gradient(135deg, #6c5ce7 0%, #e94560 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f3460 0%, #6c5ce7 100%);
+
+    --border-color: #dddde8;
+    --border-color-light: #ccccd8;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.12);
+    --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.15);
+    --shadow-glow: 0 0 20px rgba(108, 92, 231, 0.15);
+}
+
+/* Navbar in light mode */
+body.light-mode .navbar {
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom-color: var(--border-color);
+}
+
+/* Scrollbar in light mode */
+body.light-mode ::-webkit-scrollbar-track {
+    background: #f0f0f8;
+}
+
+body.light-mode ::-webkit-scrollbar-thumb {
+    background: #bbb;
+}
+
+body.light-mode ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-primary);
+}
+
+/* Auth card border in light mode */
+body.light-mode .auth-card::before {
+    opacity: 0.3;
+}
+
+/* Admin sidebar in light mode */
+body.light-mode .admin-sidebar {
+    background: #fff;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Movie card poster overlay in light mode */
+body.light-mode .movie-card-overlay {
+    background: linear-gradient(
+        to top,
+        rgba(255, 255, 255, 0.98) 0%,
+        transparent 100%
+    );
+}
+
+body.light-mode .movie-card-title {
+    color: var(--text-primary);
+}
+
+body.light-mode .hero-slide-overlay {
+    background: linear-gradient(
+        to top,
+        var(--bg-primary) 0%,
+        transparent 60%
+    );
+}
+
+/* Footer in light mode */
+body.light-mode .site-footer {
+    background: #fff;
+}
+
+body.light-mode .footer-map iframe {
+    filter: none;
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+    width: 56px;
+    height: 28px;
+    border-radius: 14px;
+    background: var(--bg-tertiary);
+    border: 2px solid var(--border-color);
+    position: relative;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    justify-content: space-between;
+}
+
+.theme-toggle .icon-sun,
+.theme-toggle .icon-moon {
+    font-size: 0.7rem;
+    transition: opacity var(--transition-fast);
+}
+
+.theme-toggle .icon-sun {
+    opacity: 0.4;
+}
+
+.theme-toggle .icon-moon {
+    opacity: 1;
+}
+
+body.light-mode .theme-toggle .icon-sun {
+    opacity: 1;
+}
+
+body.light-mode .theme-toggle .icon-moon {
+    opacity: 0.4;
+}
+
+.theme-toggle-circle {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-full);
+    background: var(--accent-primary);
+    top: 2px;
+    left: 2px;
+    transition: transform var(--transition-normal);
+}
+
+body.light-mode .theme-toggle-circle {
+    transform: translateX(28px);
+}
+
+.theme-toggle:hover {
+    border-color: var(--accent-primary);
+}

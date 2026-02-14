@@ -1,0 +1,664 @@
+/* ============================================
+   Responsive Design - All Breakpoints
+   ============================================ */
+
+/* ---------- Extra Large (1400px and below) ---------- */
+@media (max-width: 1400px) {
+    .container {
+        max-width: 1200px;
+    }
+
+    .footer-main {
+        grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
+        gap: 30px;
+    }
+
+    .admin-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ---------- Large (1200px and below) ---------- */
+@media (max-width: 1200px) {
+    .grid-5 {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .movie-detail-body {
+        grid-template-columns: 1fr;
+        padding: 0 20px;
+    }
+
+    .compare-movie-select {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .rating-input-group {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .footer-main {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ---------- Medium / Tablet (992px and below) ---------- */
+@media (max-width: 992px) {
+    :root {
+        --navbar-height: 60px;
+    }
+
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.6rem; }
+    h3 { font-size: 1.3rem; }
+
+    .grid-4 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Navbar responsive */
+    .navbar-search {
+        max-width: 300px;
+        margin: 0 16px;
+    }
+
+    .nav-link span {
+        display: none;
+    }
+
+    .nav-user-name {
+        display: none;
+    }
+
+    /* Hero */
+    .hero-section {
+        height: 400px;
+    }
+
+    .hero-slide-content h2 {
+        font-size: 1.8rem;
+    }
+
+    /* Movie Detail */
+    .movie-detail-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .movie-poster-large {
+        width: 220px;
+        height: 320px;
+    }
+
+    .movie-info-main h1 {
+        font-size: 2rem;
+    }
+
+    .movie-meta-row {
+        justify-content: center;
+    }
+
+    .movie-rating-large {
+        justify-content: center;
+    }
+
+    .movie-actions {
+        justify-content: center;
+    }
+
+    /* Profile */
+    .profile-header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-stats-row {
+        justify-content: center;
+    }
+
+    .profile-actions {
+        margin-left: 0;
+        justify-content: center;
+    }
+
+    .activity-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Admin */
+    .admin-sidebar {
+        width: 220px;
+    }
+
+    .admin-content {
+        margin-left: 220px;
+        padding: 20px;
+    }
+
+    .admin-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .admin-form-card .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-form-card .form-row-3 {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    /* Compare */
+    .compare-movie-select {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Footer */
+    .team-grid {
+        gap: 16px;
+    }
+
+    .team-member {
+        min-width: 120px;
+    }
+}
+
+/* ---------- Small / Mobile Landscape (768px and below) ---------- */
+@media (max-width: 768px) {
+    .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    /* Navbar */
+    .navbar .container {
+        padding: 0 12px;
+    }
+
+    .navbar-search {
+        display: none;
+    }
+
+    .navbar-nav {
+        gap: 4px;
+    }
+
+    .nav-link {
+        padding: 8px 10px;
+        font-size: 0.85rem;
+    }
+
+    .mobile-menu-btn {
+        display: flex;
+    }
+
+    /* Mobile Search */
+    .mobile-search {
+        display: block;
+        padding: 10px 16px;
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-color);
+        position: fixed;
+        top: var(--navbar-height);
+        left: 0;
+        right: 0;
+        z-index: var(--z-sticky);
+        transform: translateY(-100%);
+        transition: transform var(--transition-normal);
+    }
+
+    .mobile-search.active {
+        transform: translateY(0);
+    }
+
+    .mobile-search input {
+        width: 100%;
+        padding: 10px 16px;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-xl);
+        color: var(--text-primary);
+    }
+
+    /* Hero */
+    .hero-section {
+        height: 350px;
+    }
+
+    .hero-slide-content {
+        padding: 20px;
+    }
+
+    .hero-slide-content h2 {
+        font-size: 1.5rem;
+    }
+
+    .hero-slide-content p {
+        font-size: 0.85rem;
+        -webkit-line-clamp: 1;
+    }
+
+    /* Movie Cards */
+    .movie-card {
+        flex: 0 0 160px;
+    }
+
+    .movie-card-poster {
+        height: 230px;
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+    }
+
+    /* Movie Detail */
+    .movie-detail-hero {
+        min-height: 400px;
+    }
+
+    .movie-poster-large {
+        width: 180px;
+        height: 260px;
+    }
+
+    .movie-info-main h1 {
+        font-size: 1.6rem;
+    }
+
+    .movie-detail-body {
+        padding: 0 16px;
+    }
+
+    .rating-input-group {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cast-grid {
+        gap: 10px;
+    }
+
+    .cast-card {
+        min-width: 80px;
+        padding: 8px;
+    }
+
+    /* Filter */
+    .filter-row {
+        flex-direction: column;
+    }
+
+    .filter-row .form-group {
+        min-width: 100%;
+    }
+
+    /* Profile */
+    .profile-avatar {
+        width: 90px;
+        height: 90px;
+    }
+
+    .profile-info h2 {
+        font-size: 1.4rem;
+    }
+
+    .profile-stats-row {
+        gap: 16px;
+    }
+
+    .profile-tabs {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .profile-tab {
+        padding: 10px 16px;
+        font-size: 0.85rem;
+    }
+
+    /* Admin */
+    .admin-sidebar {
+        transform: translateX(-100%);
+        transition: transform var(--transition-normal);
+        width: var(--sidebar-width);
+        z-index: var(--z-overlay);
+    }
+
+    .admin-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .admin-content {
+        margin-left: 0;
+        padding: 16px;
+    }
+
+    .admin-page-title {
+        font-size: 1.3rem;
+    }
+
+    .admin-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .admin-table {
+        min-width: 700px;
+    }
+
+    /* Auth */
+    .auth-card-inner {
+        padding: 24px;
+    }
+
+    .auth-logo {
+        font-size: 1.6rem;
+    }
+
+    .gender-pills {
+        flex-direction: column;
+    }
+
+    /* Compare */
+    .compare-movie-select {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .compare-slot {
+        min-height: 160px;
+        padding: 12px;
+    }
+
+    /* Footer */
+    .footer-main {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .footer-about {
+        max-width: 100%;
+    }
+
+    .team-grid {
+        gap: 12px;
+    }
+
+    .team-member {
+        min-width: 100px;
+        padding: 12px;
+    }
+
+    .tech-stack {
+        gap: 6px;
+    }
+
+    /* Flash Messages */
+    .flash-container {
+        left: 10px;
+        right: 10px;
+        max-width: none;
+    }
+
+    /* Pagination */
+    .pagination {
+        gap: 4px;
+    }
+
+    .pagination a,
+    .pagination span {
+        width: 34px;
+        height: 34px;
+        font-size: 0.8rem;
+    }
+
+    /* Section */
+    .section {
+        padding: 40px 0;
+    }
+
+    .section-title {
+        font-size: 1.4rem;
+    }
+
+    /* Login Popup */
+    .login-popup {
+        padding: 24px;
+        max-width: 340px;
+    }
+}
+
+/* ---------- Extra Small / Mobile Portrait (480px and below) ---------- */
+@media (max-width: 480px) {
+    html {
+        font-size: 14px;
+    }
+
+    .container {
+        padding: 0 12px;
+    }
+
+    h1 { font-size: 1.6rem; }
+    h2 { font-size: 1.4rem; }
+
+    /* Navbar */
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+
+    .navbar-brand img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .nav-link {
+        padding: 6px 8px;
+        font-size: 0.8rem;
+    }
+
+    /* Hero */
+    .hero-section {
+        height: 280px;
+    }
+
+    .hero-slide-content h2 {
+        font-size: 1.3rem;
+    }
+
+    .hero-dots {
+        bottom: 10px;
+    }
+
+    .hero-dot {
+        width: 8px;
+        height: 8px;
+    }
+
+    /* Movie Cards */
+    .movie-card {
+        flex: 0 0 140px;
+    }
+
+    .movie-card-poster {
+        height: 200px;
+    }
+
+    .movie-scroll {
+        gap: 10px;
+    }
+
+    .movie-row-title {
+        font-size: 1.1rem;
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    /* Movie Detail */
+    .movie-poster-large {
+        width: 150px;
+        height: 220px;
+    }
+
+    .movie-info-main h1 {
+        font-size: 1.4rem;
+    }
+
+    .movie-meta-row {
+        gap: 10px;
+        font-size: 0.8rem;
+    }
+
+    .rating-circle {
+        width: 60px;
+        height: 60px;
+    }
+
+    .rating-circle .rating-value {
+        font-size: 1.2rem;
+    }
+
+    .movie-actions .btn {
+        padding: 8px 14px;
+        font-size: 0.8rem;
+    }
+
+    .rating-input-group {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .star-rating-input label {
+        font-size: 1.2rem;
+    }
+
+    /* Review */
+    .review-form {
+        padding: 16px;
+    }
+
+    /* Profile */
+    .profile-header {
+        padding: 20px;
+    }
+
+    .profile-avatar {
+        width: 70px;
+        height: 70px;
+    }
+
+    .profile-info h2 {
+        font-size: 1.2rem;
+    }
+
+    .profile-stat-value {
+        font-size: 1.2rem;
+    }
+
+    /* Compare */
+    .compare-movie-select {
+        grid-template-columns: 1fr;
+    }
+
+    .compare-selector {
+        padding: 16px;
+    }
+
+    /* Auth */
+    .auth-container {
+        max-width: 100%;
+    }
+
+    .auth-card-inner {
+        padding: 20px;
+    }
+
+    .auth-logo {
+        font-size: 1.4rem;
+    }
+
+    .password-criteria {
+        padding: 8px;
+    }
+
+    /* Admin */
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 1.2rem;
+    }
+
+    .stat-info h3 {
+        font-size: 1.4rem;
+    }
+
+    /* Footer */
+    .footer-social a {
+        width: 36px;
+        height: 36px;
+    }
+
+    .team-member {
+        min-width: 90px;
+        padding: 10px;
+    }
+
+    .team-member-avatar {
+        width: 45px;
+        height: 45px;
+        font-size: 1rem;
+    }
+
+    .team-member-name {
+        font-size: 0.75rem;
+    }
+}
+
+/* ---------- Print Styles ---------- */
+@media print {
+    .navbar,
+    .site-footer,
+    .flash-container,
+    .login-popup-overlay,
+    .admin-sidebar,
+    .btn,
+    .movie-actions,
+    .filter-panel {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+        color: #000;
+    }
+
+    .page-wrapper {
+        padding-top: 0;
+    }
+
+    .card {
+        border: 1px solid #ddd;
+        box-shadow: none;
+    }
+}

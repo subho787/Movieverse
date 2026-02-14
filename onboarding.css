@@ -1,0 +1,538 @@
+/* ============================================
+   Onboarding Steps Styling
+   4-step preference setup for new users
+   ============================================ */
+
+.onboarding-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-primary);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Background decoration */
+.onboarding-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.onboarding-bg-shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.1;
+}
+
+.onboarding-bg-shape:nth-child(1) {
+    width: 500px;
+    height: 500px;
+    background: var(--accent-primary);
+    top: -150px;
+    left: -150px;
+    animation: onboardFloat 10s ease-in-out infinite;
+}
+
+.onboarding-bg-shape:nth-child(2) {
+    width: 400px;
+    height: 400px;
+    background: var(--accent-secondary);
+    bottom: -100px;
+    right: -100px;
+    animation: onboardFloat 12s ease-in-out infinite 2s;
+}
+
+.onboarding-bg-shape:nth-child(3) {
+    width: 300px;
+    height: 300px;
+    background: var(--accent-info);
+    top: 40%;
+    left: 60%;
+    animation: onboardFloat 14s ease-in-out infinite 4s;
+}
+
+@keyframes onboardFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+/* Main Container */
+.onboarding-container {
+    width: 100%;
+    max-width: 650px;
+    position: relative;
+    z-index: 2;
+}
+
+.onboarding-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+/* Progress Bar */
+.onboarding-progress {
+    height: 4px;
+    background: var(--bg-tertiary);
+    position: relative;
+}
+
+.onboarding-progress-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    transition: width 0.5s ease;
+    border-radius: 0 2px 2px 0;
+}
+
+/* Step Indicators */
+.onboarding-steps-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 0 0;
+}
+
+.step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all var(--transition-normal);
+    position: relative;
+}
+
+.step-dot.active {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary);
+    color: #fff;
+}
+
+.step-dot.completed {
+    border-color: var(--accent-success);
+    background: var(--accent-success);
+    color: #fff;
+}
+
+.step-connector {
+    width: 40px;
+    height: 2px;
+    background: var(--border-color);
+    align-self: center;
+    transition: background var(--transition-normal);
+}
+
+.step-connector.active {
+    background: var(--accent-primary);
+}
+
+/* Step Content */
+.onboarding-content {
+    padding: 32px 40px 40px;
+    min-height: 400px;
+}
+
+.onboarding-step-title {
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.onboarding-step-desc {
+    text-align: center;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    font-size: 0.95rem;
+}
+
+/* Language Selection (Step 1) */
+.language-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+.language-option {
+    padding: 20px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-color);
+    background: var(--bg-tertiary);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    position: relative;
+}
+
+.language-option:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+}
+
+.language-option.selected {
+    border-color: var(--accent-primary);
+    background: rgba(124, 106, 239, 0.1);
+    box-shadow: var(--shadow-glow);
+}
+
+.language-option input {
+    display: none;
+}
+
+.language-option .lang-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.language-option .lang-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.language-option .lang-native {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.language-option .check-mark {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-full);
+    background: var(--accent-primary);
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+}
+
+.language-option.selected .check-mark {
+    display: flex;
+}
+
+/* Actor/Actress Selection (Step 2) */
+.actor-search {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.actor-search input {
+    width: 100%;
+    padding: 12px 16px 12px 40px;
+    background: var(--bg-input);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.actor-search .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+}
+
+.actor-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.actor-chip {
+    padding: 8px 16px;
+    border-radius: var(--radius-xl);
+    border: 2px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.actor-chip:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.actor-chip.selected {
+    border-color: var(--accent-primary);
+    background: rgba(124, 106, 239, 0.15);
+    color: var(--accent-primary);
+}
+
+.actor-chip .remove-icon {
+    display: none;
+    font-size: 0.7rem;
+}
+
+.actor-chip.selected .remove-icon {
+    display: inline;
+}
+
+.selected-actors {
+    margin-top: 16px;
+}
+
+.selected-actors h6 {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.custom-actor-input {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.custom-actor-input input {
+    flex: 1;
+    padding: 8px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+}
+
+/* Movie Language Preference (Step 3) */
+.movie-lang-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.movie-lang-option {
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-color);
+    background: var(--bg-tertiary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.movie-lang-option:hover {
+    border-color: var(--accent-primary);
+}
+
+.movie-lang-option.selected {
+    border-color: var(--accent-primary);
+    background: rgba(124, 106, 239, 0.1);
+}
+
+.movie-lang-option input {
+    display: none;
+}
+
+.movie-lang-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 2px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all var(--transition-fast);
+    font-size: 0.7rem;
+    color: transparent;
+}
+
+.movie-lang-option.selected .movie-lang-check {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #fff;
+}
+
+.movie-lang-label {
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+/* Genre Preference (Step 4) */
+.genre-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.genre-option {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-color);
+    background: var(--bg-tertiary);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.genre-option:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+}
+
+.genre-option.selected {
+    border-color: var(--accent-primary);
+    background: rgba(124, 106, 239, 0.1);
+    box-shadow: 0 0 10px rgba(124, 106, 239, 0.2);
+}
+
+.genre-option input {
+    display: none;
+}
+
+.genre-option .genre-icon {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.genre-option .genre-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Navigation Buttons */
+.onboarding-nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 40px 32px;
+}
+
+.onboarding-nav .btn {
+    min-width: 120px;
+}
+
+.onboarding-skip {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    z-index: 3;
+    transition: color var(--transition-fast);
+}
+
+.onboarding-skip:hover {
+    color: var(--text-primary);
+}
+
+/* Step Animation */
+.step-content {
+    display: none;
+    opacity: 0;
+}
+
+.step-content.active {
+    display: block;
+    animation: stepFadeIn 0.4s ease forwards;
+}
+
+@keyframes stepFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .onboarding-content {
+        padding: 24px 20px 30px;
+        min-height: 350px;
+    }
+
+    .onboarding-step-title {
+        font-size: 1.3rem;
+    }
+
+    .language-options {
+        grid-template-columns: 1fr;
+        max-width: 300px;
+    }
+
+    .genre-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .movie-lang-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .onboarding-nav {
+        padding: 0 20px 24px;
+    }
+
+    .onboarding-steps-indicator {
+        gap: 6px;
+    }
+
+    .step-dot {
+        width: 28px;
+        height: 28px;
+        font-size: 0.7rem;
+    }
+
+    .step-connector {
+        width: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .genre-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .actor-chips {
+        gap: 6px;
+    }
+
+    .actor-chip {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+}
