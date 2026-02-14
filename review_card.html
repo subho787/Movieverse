@@ -1,0 +1,141 @@
+<!-- Review Card Component -->
+
+{% macro render_review(review, user_vote=none, show_movie=false, is_admin=false) %}
+<div class="review-card card" id="review-{{ review.id }}" style="margin-bottom:16px;">
+    <div class="card-body">
+
+        <!-- Review Header: User info + Rating -->
+        <div class="review-header" style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <a href="{{ url_for('user.profile', username=review.username) }}">
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + (review.avatar or 'default_avatar.png')) }}"
+                         alt="{{ review.username }}"
+                         style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--border-color);"
+                         {% if review.badge_type and review.badge_type != 'none' %}
+                         class="badge-{{ review.badge_type }}-avatar"
+                         {% endif %}>
+                </a>
+                <div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <a href="{{ url_for('user.profile', username=review.username) }}"
+                           class="{% if review.badge_type and review.badge_type != 'none' %}username-{{ review.badge_type }}{% endif %}"
+                           style="font-weight:600;font-size:0.95rem;">
+                            {{ review.full_name or review.username }}
+                        </a>
+                        {% if review.badge_type and review.badge_type != 'none' %}
+                        <span class="badge badge-{{ review.badge_type }}">
+                            {% if review.badge_type == 'golden' %}🥇{% elif review.badge_type == 'silver' %}🥈{% else %}🥉{% endif %}
+                            {{ review.badge_type }}
+                        </span>
+                        {% endif %}
+                        {% if review.is_banned %}
+                        <span class="banned-tag">BANNED</span>
+                        {% endif %}
+                    </div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);">
+                        @{{ review.username }} • {{ review.created_at[:16] if review.created_at else '' }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Rating -->
+            <div style="text-align:right;">
+                <div class="stars-display" data-rating="{{ review.rating_overall or 0 }}" data-max="5" data-show-number="true" style="justify-content:flex-end;"></div>
+                {% if review.sentiment %}
+                <span class="sentiment-badge sentiment-{{ review.sentiment }}" style="margin-top:4px;">
+                    {% if review.sentiment == 'positive' %}😊{% elif review.sentiment == 'negative' %}😠{% else %}😐{% endif %}
+                    {{ review.sentiment }}
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Movie Title (optional) -->
+        {% if show_movie and review.movie_title %}
+        <div style="margin-bottom:10px;">
+            <a href="{{ url_for('movies.movie_detail', movie_id=review.movie_id) }}" class="tag tag-primary">
+                🎥 {{ review.movie_title }}
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Sub-ratings -->
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;font-size:0.8rem;">
+            {% if review.rating_story %}
+            <span style="color:var(--text-muted);">Story: <strong style="color:var(--accent-primary);">{{ '%.1f'|format(review.rating_story) }}</strong></span>
+            {% endif %}
+            {% if review.rating_acting %}
+            <span style="color:var(--text-muted);">Acting: <strong style="color:var(--accent-secondary);">{{ '%.1f'|format(review.rating_acting) }}</strong></span>
+            {% endif %}
+            {% if review.rating_direction %}
+            <span style="color:var(--text-muted);">Direction: <strong style="color:var(--accent-success);">{{ '%.1f'|format(review.rating_direction) }}</strong></span>
+            {% endif %}
+            {% if review.rating_music %}
+            <span style="color:var(--text-muted);">Music: <strong style="color:var(--accent-warning);">{{ '%.1f'|format(review.rating_music) }}</strong></span>
+            {% endif %}
+        </div>
+
+        <!-- Review Text -->
+        {% if review.review_text %}
+        <div class="review-text" style="font-size:0.95rem;color:var(--text-secondary);line-height:1.7;margin-bottom:14px;">
+            {{ review.review_text }}
+        </div>
+        {% endif %}
+
+        <!-- Favorite Character -->
+        {% if review.favorite_character %}
+        <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">
+            ❤️ Favorite Character: <strong style="color:var(--text-primary);">{{ review.favorite_character }}</strong>
+        </div>
+        {% endif %}
+
+        <!-- Rejection Notice -->
+        {% if review.is_rejected %}
+        <div style="background:rgba(255,61,113,0.1);border:1px solid rgba(255,61,113,0.2);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:0.85rem;">
+            <strong style="color:var(--accent-danger);">⚠️ Rejected:</strong>
+            <span style="color:var(--text-secondary);">{{ review.rejection_reason or 'Review was flagged for moderation.' }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Review Actions: Like/Dislike/Report -->
+        <div class="review-actions" style="display:flex;align-items:center;gap:16px;padding-top:12px;border-top:1px solid var(--border-color);">
+
+            <!-- Like -->
+            <button class="btn-like-review btn-ghost btn-sm {{ 'active' if user_vote == 'like' else '' }}"
+                    data-review-id="{{ review.id }}"
+                    style="display:flex;align-items:center;gap:4px;{{ 'color:var(--accent-success);border-color:var(--accent-success);' if user_vote == 'like' else '' }}">
+                👍 <span class="like-count">{{ review.likes_count or 0 }}</span>
+            </button>
+
+            <!-- Dislike -->
+            <button class="btn-dislike-review btn-ghost btn-sm {{ 'active' if user_vote == 'dislike' else '' }}"
+                    data-review-id="{{ review.id }}"
+                    style="display:flex;align-items:center;gap:4px;{{ 'color:var(--accent-danger);border-color:var(--accent-danger);' if user_vote == 'dislike' else '' }}">
+                👎 <span class="dislike-count">{{ review.dislikes_count or 0 }}</span>
+            </button>
+
+            <!-- Report -->
+            {% if session.get('user_id') and session.get('user_id') != review.user_id %}
+            <button class="btn-report-review btn-ghost btn-sm" data-review-id="{{ review.id }}"
+                    style="margin-left:auto;color:var(--text-muted);">
+                🚩 Report
+            </button>
+            {% endif %}
+
+            <!-- Admin Actions -->
+            {% if is_admin %}
+            <div style="margin-left:auto;display:flex;gap:6px;">
+                {% if review.is_rejected %}
+                <form method="POST" action="{{ url_for('admin.approve_review', review_id=review.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-success btn-sm">✓ Approve</button>
+                </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('admin.delete_review', review_id=review.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-danger btn-sm btn-delete-review" onclick="return confirm('Delete this review?')">🗑 Delete</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endmacro %}

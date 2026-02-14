@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}My Favorites - MovieVerse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/movie.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:30px;">
+
+    <div class="section-header">
+        <h2 class="section-title">❤️ My Favorites</h2>
+        <div style="display:flex;gap:8px;">
+            <a href="{{ url_for('watchlist.watchlist') }}" class="btn btn-ghost btn-sm">📋 Watch Later</a>
+            <a href="{{ url_for('watchlist.favorites') }}" class="btn btn-primary btn-sm">❤️ Favorites</a>
+        </div>
+    </div>
+
+    {% if items %}
+    <div class="movie-grid stagger-children">
+        {% for item in items %}
+        <div class="movie-card hover-lift" data-movie-id="{{ item.movie_id }}" style="position:relative;">
+            <div class="overflow-hidden zoom-hover">
+                <img class="movie-card-poster"
+                     src="{{ url_for('static', filename='uploads/posters/' + (item.poster or 'placeholder_poster.jpg')) }}"
+                     alt="{{ item.title }}" loading="lazy">
+            </div>
+            <div class="movie-card-info">
+                <h5>{{ item.title }}</h5>
+                <div class="meta">
+                    {{ item.release_year or '' }}
+                    • ⭐ {{ '%.1f'|format(item.total_user_rating or 0) }}
+                </div>
+            </div>
+
+            <button class="btn-remove-watchlist"
+                    onclick="event.stopPropagation(); removeFromList({{ item.movie_id }}, 'favorite')"
+                    style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,0.7);color:#fff;border:none;cursor:pointer;font-size:0.8rem;display:flex;align-items:center;justify-content:center;z-index:5;">
+                ✕
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if pagination.total_pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}<a href="?page={{ pagination.prev_page }}">←</a>{% endif %}
+        {% for p in pagination.pages %}
+        {% if p == '...' %}<span class="dots">...</span>
+        {% elif p == pagination.page %}<span class="active">{{ p }}</span>
+        {% else %}<a href="?page={{ p }}">{{ p }}</a>{% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}<a href="?page={{ pagination.next_page }}">→</a>{% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center" style="padding:80px 0;">
+        <div style="font-size:4rem;margin-bottom:16px;">❤️</div>
+        <h3>No Favorites Yet</h3>
+        <p class="text-muted">Find movies you love and add them to your favorites!</p>
+        <a href="{{ url_for('movies.movie_list') }}" class="btn btn-primary" style="margin-top:16px;">Browse Movies</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/movie.js') }}"></script>
+<script>
+function removeFromList(movieId, listType) {
+    fetch('/remove-from-list', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({movie_id: movieId, list_type: listType})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'removed') {
+            window.MovieVerse.showToast('Removed from favorites', 'info');
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

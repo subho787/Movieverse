@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - MovieVerse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/movie.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="movie-detail-hero">
+    <img class="movie-detail-bg"
+         src="{{ url_for('static', filename='uploads/posters/' + (movie.poster or 'placeholder_poster.jpg')) }}"
+         alt="">
+    <div class="movie-detail-gradient"></div>
+
+    <div class="movie-detail-content">
+        <div class="movie-poster-wrapper">
+            <img class="movie-poster-large"
+                 src="{{ url_for('static', filename='uploads/posters/' + (movie.poster or 'placeholder_poster.jpg')) }}"
+                 alt="{{ movie.title }}">
+        </div>
+
+        <div class="movie-info-main">
+            <h1>{{ movie.title }}</h1>
+
+            <div class="movie-meta-row">
+                <span class="movie-meta-item"><span class="icon">📅</span> {{ movie.release_year or 'N/A' }}</span>
+                <span class="movie-meta-item"><span class="icon">🌐</span> {{ movie.language or 'N/A' }}</span>
+                <span class="movie-meta-item"><span class="icon">🎬</span> {{ movie.genre or 'N/A' }}</span>
+                {% if movie.duration_minutes %}
+                <span class="movie-meta-item"><span class="icon">⏱</span> {{ movie.duration_minutes }} min</span>
+                {% endif %}
+                <span class="movie-meta-item"><span class="icon">🎥</span> {{ movie.director or 'N/A' }}</span>
+            </div>
+
+            <!-- Ratings -->
+            <div class="movie-rating-large">
+                <div class="rating-circle audience">
+                    <span class="rating-value" style="color:var(--accent-primary);">{{ '%.1f'|format(movie.total_user_rating or 0) }}</span>
+                    <span class="rating-label">Audience</span>
+                </div>
+                {% if movie.critics_rating %}
+                <div class="rating-circle critics">
+                    <span class="rating-value" style="color:var(--accent-warning);">{{ '%.1f'|format(movie.critics_rating) }}</span>
+                    <span class="rating-label">Critics</span>
+                </div>
+                {% endif %}
+                <div style="font-size:0.85rem;color:var(--text-muted);">
+                    {{ movie.total_review_count or 0 }} reviews • {{ movie.view_count or 0 }} views
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="movie-description">{{ movie.description or 'No description available.' }}</div>
+            <button class="read-more-btn">Read More</button>
+
+            <!-- Action Buttons -->
+            <div class="movie-actions">
+                <button class="btn btn-watchlist btn-secondary {{ 'active' if in_watchlist else '' }}" data-movie-id="{{ movie.id }}">
+                    {{ '✓ In Watchlist' if in_watchlist else '+ Watchlist' }}
+                </button>
+                <button class="btn btn-favorite btn-ghost {{ 'active' if in_favorites else '' }}" data-movie-id="{{ movie.id }}">
+                    {{ '❤ Favorited' if in_favorites else '♡ Favorite' }}
+                </button>
+                {% if movie.trailer_link %}
+                <button class="btn btn-ghost btn-trailer">▶ Watch Trailer</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="movie-detail-body">
+    <!-- Main Content -->
+    <div class="movie-main-section">
+
+        <!-- Trailer -->
+        {% if movie.trailer_link %}
+        <div class="trailer-container d-none" style="margin-bottom:30px;">
+            <iframe src="{{ movie.trailer_link }}" allowfullscreen></iframe>
+        </div>
+        {% endif %}
+
+        <!-- Cast -->
+        <section style="margin-bottom:30px;">
+            <h3 style="margin-bottom:16px;">🎭 Cast</h3>
+            <div class="cast-grid">
+                {% for actor in actors %}
+                <div class="cast-card hover-lift">
+                    <div class="cast-avatar">🎭</div>
+                    <div class="cast-name">{{ actor }}</div>
+                    <div class="cast-role">Actor</div>
+                </div>
+                {% endfor %}
+                {% for actress in actresses %}
+                <div class="cast-card hover-lift">
+                    <div class="cast-avatar">🌟</div>
+                    <div class="cast-name">{{ actress }}</div>
+                    <div class="cast-role">Actress</div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Character Voting -->
+        {% if characters %}
+        <section class="character-vote-section" style="margin-bottom:30px;">
+            <h3 style="margin-bottom:16px;">❤️ Favorite Character</h3>
+            {% for cv in character_votes %}
+            <div class="character-bar" data-character="{{ cv.character_name }}">
+                <div class="character-bar-header">
+                    <span class="character-bar-name">{{ cv.character_name }}</span>
+                    <span class="character-bar-count">{{ cv.vote_count }} votes</span>
+                </div>
+                <div class="character-bar-track">
+                    <div class="character-bar-fill rating-bar-animate"
+                         style="width:{% if character_votes %}{{ (cv.vote_count / (character_votes[0].vote_count or 1) * 100)|round }}%{% else %}0%{% endif %};"></div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="tag-group" style="margin-top:12px;">
+                {% for char in characters %}
+                <button class="character-vote-btn" data-movie-id="{{ movie.id }}" data-character="{{ char }}">
+                    ❤️ {{ char }}
+                </button>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Review Form -->
+        {% if session.get('user_id') and not user_review %}
+        <section class="review-form" style="margin-bottom:30px;">
+            <h4>✍️ Write Your Review</h4>
+            <form method="POST" action="{{ url_for('reviews.submit_review', movie_id=movie.id) }}">
+                <div class="rating-input-group">
+                    <div class="rating-input-item">
+                        <label>Story</label>
+                        <div class="star-rating-input">
+                            {% for v in [5,4,3,2,1] %}
+                            <input type="radio" id="story_{{ v }}" name="rating_story" value="{{ v }}">
+                            <label for="story_{{ v }}">★</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="rating-input-item">
+                        <label>Acting</label>
+                        <div class="star-rating-input">
+                            {% for v in [5,4,3,2,1] %}
+                            <input type="radio" id="acting_{{ v }}" name="rating_acting" value="{{ v }}">
+                            <label for="acting_{{ v }}">★</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="rating-input-item">
+                        <label>Direction</label>
+                        <div class="star-rating-input">
+                            {% for v in [5,4,3,2,1] %}
+                            <input type="radio" id="direction_{{ v }}" name="rating_direction" value="{{ v }}">
+                            <label for="direction_{{ v }}">★</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="rating-input-item">
+                        <label>Music</label>
+                        <div class="star-rating-input">
+                            {% for v in [5,4,3,2,1] %}
+                            <input type="radio" id="music_{{ v }}" name="rating_music" value="{{ v }}">
+                            <label for="music_{{ v }}">★</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="rating-input-item">
+                        <label>Overall ★</label>
+                        <div class="star-rating-input">
+                            {% for v in [5,4,3,2,1] %}
+                            <input type="radio" id="overall_{{ v }}" name="rating_overall" value="{{ v }}" required>
+                            <label for="overall_{{ v }}">★</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Your Review</label>
+                    <textarea name="review_text" id="reviewText" class="form-control" rows="4"
+                              placeholder="Share your thoughts about this movie..."></textarea>
+                    <div class="sentiment-preview"></div>
+                </div>
+
+                {% if characters %}
+                <div class="form-group">
+                    <label class="form-label">Favorite Character</label>
+                    <select name="favorite_character" class="form-control">
+                        <option value="">Select a character (optional)</option>
+                        {% for char in characters %}
+                        <option value="{{ char }}">{{ char }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary ripple">📝 Submit Review</button>
+            </form>
+        </section>
+        {% elif user_review %}
+        <div class="card" style="margin-bottom:30px;border-color:var(--accent-success);">
+            <div class="card-body text-center">
+                <p style="color:var(--accent-success);font-weight:600;">✓ You already reviewed this movie</p>
+                <div class="stars-display" data-rating="{{ user_review.rating_overall }}" data-max="5" style="justify-content:center;"></div>
+            </div>
+        </div>
+        {% elif not session.get('user_id') %}
+        <div class="card" style="margin-bottom:30px;">
+            <div class="card-body text-center">
+                <p class="text-muted">
+                    <a href="{{ url_for('auth.login', next=request.url) }}">Login</a> to write a review
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Reviews List -->
+        <section>
+            <div class="section-header">
+                <h3>📝 Reviews ({{ review_pagination.total }})</h3>
+                <select id="reviewSort" class="form-control" style="width:auto;">
+                    <option value="recent" {{ 'selected' if sort_by == 'recent' else '' }}>Most Recent</option>
+                    <option value="highest" {{ 'selected' if sort_by == 'highest' else '' }}>Highest Rated</option>
+                    <option value="lowest" {{ 'selected' if sort_by == 'lowest' else '' }}>Lowest Rated</option>
+                    <option value="most_liked" {{ 'selected' if sort_by == 'most_liked' else '' }}>Most Liked</option>
+                </select>
+            </div>
+
+            {% for review in reviews %}
+            {% from 'components/review_card.html' import render_review %}
+            {{ render_review(review, user_vote=user_votes.get(review.id)) }}
+            {% endfor %}
+
+            {% if not reviews %}
+            <div class="text-center" style="padding:40px 0;">
+                <p class="text-muted">No reviews yet. Be the first to review!</p>
+            </div>
+            {% endif %}
+
+            <!-- Review Pagination -->
+            {% if review_pagination.total_pages > 1 %}
+            <div class="pagination">
+                {% if review_pagination.has_prev %}
+                <a href="?review_page={{ review_pagination.prev_page }}&sort={{ sort_by }}">←</a>
+                {% endif %}
+                {% for p in review_pagination.pages %}
+                {% if p == '...' %}<span class="dots">...</span>
+                {% elif p == review_pagination.page %}<span class="active">{{ p }}</span>
+                {% else %}<a href="?review_page={{ p }}&sort={{ sort_by }}">{{ p }}</a>{% endif %}
+                {% endfor %}
+                {% if review_pagination.has_next %}
+                <a href="?review_page={{ review_pagination.next_page }}&sort={{ sort_by }}">→</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="movie-sidebar-section">
+
+        <!-- Movie Info Card -->
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><h5>📋 Movie Info</h5></div>
+            <div class="card-body" style="font-size:0.9rem;">
+                <div style="margin-bottom:10px;"><strong>Director:</strong> {{ movie.director or 'N/A' }}</div>
+                <div style="margin-bottom:10px;"><strong>Language:</strong> {{ movie.language or 'N/A' }}</div>
+                <div style="margin-bottom:10px;"><strong>Country:</strong> {{ movie.country or 'N/A' }}</div>
+                <div style="margin-bottom:10px;"><strong>Release:</strong> {{ movie.release_date or 'N/A' }}</div>
+                {% if movie.duration_minutes %}
+                <div style="margin-bottom:10px;"><strong>Duration:</strong> {{ movie.duration_minutes }} min</div>
+                {% endif %}
+                <div style="margin-bottom:10px;"><strong>Type:</strong> {{ movie.movie_type or 'N/A' }}</div>
+            </div>
+        </div>
+
+        <!-- Genre Tags -->
+        {% if genres %}
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><h5>🎬 Genres</h5></div>
+            <div class="card-body">
+                <div class="tag-group">
+                    {% for g in genres %}
+                    <a href="/filter?genre={{ g }}" class="tag tag-primary">{{ g }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Platforms -->
+        {% if platforms %}
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><h5>📺 Where to Watch</h5></div>
+            <div class="card-body">
+                <div class="tag-group">
+                    {% for p in platforms %}
+                    <span class="platform-tag">{{ p }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Rating Charts -->
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><h5>📊 Rating Distribution</h5></div>
+            <div class="card-body">
+                <div style="height:200px;">
+                    <canvas id="ratingDistChart" data-movie-id="{{ movie.id }}"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><h5>💬 Sentiment</h5></div>
+            <div class="card-body">
+                <div style="height:200px;">
+                    <canvas id="sentimentPieChart" data-movie-id="{{ movie.id }}"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar Movies -->
+        {% if similar_movies %}
+        <div class="card">
+            <div class="card-header"><h5>🎥 Similar Movies</h5></div>
+            <div class="card-body" style="padding:12px;">
+                {% for sm in similar_movies %}
+                <a href="{{ url_for('movies.movie_detail', movie_id=sm.id) }}"
+                   style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;margin-bottom:6px;transition:background 0.2s;"
+                   onmouseenter="this.style.background='var(--bg-tertiary)'" onmouseleave="this.style.background='transparent'">
+                    <img src="{{ url_for('static', filename='uploads/posters/' + (sm.poster or 'placeholder_poster.jpg')) }}"
+                         alt="" style="width:40px;height:55px;border-radius:4px;object-fit:cover;">
+                    <div>
+                        <div style="font-size:0.85rem;font-weight:600;color:var(--text-primary);">{{ sm.title }}</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">⭐ {{ '%.1f'|format(sm.total_user_rating or 0) }}</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div class="login-popup-overlay" id="reportModal" style="display:none;">
+    <div class="login-popup" style="max-width:500px;text-align:left;">
+        <button class="login-popup-close close-report-modal">×</button>
+        <h4 style="margin-bottom:16px;">🚩 Report Review</h4>
+        <form method="POST" action="" id="reportForm" enctype="multipart/form-data">
+            <input type="hidden" name="review_id">
+            <div class="form-group">
+                <label class="form-label">Reason</label>
+                <textarea name="reason" class="form-control" rows="3" placeholder="Why are you reporting this review?" required></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Proof (JPG/PDF) *</label>
+                <input type="file" name="proof_file" class="form-control" accept=".jpg,.jpeg,.pdf" required>
+            </div>
+            <button type="submit" class="btn btn-danger">Submit Report</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/movie.js') }}"></script>
+<script src="{{ url_for('static', filename='js/review.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+// Set report form action dynamically
+document.querySelectorAll('.btn-report-review').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const reviewId = this.dataset.reviewId;
+        document.getElementById('reportForm').action = `/review/${reviewId}/report`;
+    });
+});
+</script>
+{% endblock %}

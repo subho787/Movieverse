@@ -1,0 +1,98 @@
+<!-- Navigation Bar Component -->
+<nav class="navbar">
+    <div class="container">
+
+        <!-- Brand / Logo -->
+        <a href="{{ url_for('main.index') }}" class="navbar-brand">
+            <span>🎬</span>
+            <span>MovieVerse</span>
+        </a>
+
+        <!-- Search Bar -->
+        <div class="navbar-search">
+            <span class="search-icon">🔍</span>
+            <input type="text"
+                   placeholder="Search movies, actors, directors..."
+                   autocomplete="off"
+                   id="mainSearchInput">
+            <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="navbar-nav">
+            <a href="{{ url_for('main.index') }}"
+               class="nav-link {{ 'active' if request.endpoint == 'main.index' else '' }}">
+                🏠 <span>Home</span>
+            </a>
+
+            <a href="{{ url_for('movies.movie_list') }}"
+               class="nav-link {{ 'active' if request.endpoint and 'movies' in request.endpoint else '' }}">
+                🎥 <span>Movies</span>
+            </a>
+
+            <a href="{{ url_for('compare.compare_movies') }}"
+               class="nav-link {{ 'active' if request.endpoint and 'compare' in request.endpoint else '' }}">
+                ⚖️ <span>Compare</span>
+            </a>
+
+            <!-- Theme Toggle -->
+            <div class="theme-toggle" title="Toggle Dark/Light Mode">
+                <span class="icon-sun">☀️</span>
+                <span class="icon-moon">🌙</span>
+                <div class="theme-toggle-circle"></div>
+            </div>
+
+            {% if session.get('user_id') %}
+            <!-- Logged In User -->
+            <div class="nav-user" style="position:relative;">
+                <img src="{{ url_for('static', filename='uploads/avatars/' + (session.get('avatar') or 'default_avatar.png')) }}"
+                     alt="Avatar" class="nav-user-avatar">
+                <span class="nav-user-name">{{ session.get('username', 'User') }}</span>
+                {% if session.get('badge_type') and session.get('badge_type') != 'none' %}
+                <span class="badge badge-{{ session.get('badge_type') }}">
+                    {% if session.get('badge_type') == 'golden' %}🥇{% elif session.get('badge_type') == 'silver' %}🥈{% else %}🥉{% endif %}
+                </span>
+                {% endif %}
+
+                <!-- User Dropdown -->
+                <div class="user-dropdown">
+                    <a href="{{ url_for('user.profile') }}">
+                        👤 My Profile
+                    </a>
+                    <a href="{{ url_for('user.my_reviews') }}">
+                        📝 My Reviews
+                    </a>
+                    <a href="{{ url_for('watchlist.watchlist') }}">
+                        📋 Watchlist
+                    </a>
+                    <a href="{{ url_for('watchlist.favorites') }}">
+                        ❤️ Favorites
+                    </a>
+                    <a href="{{ url_for('user.activity') }}">
+                        📊 Activity
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ url_for('user.edit_profile') }}">
+                        ⚙️ Settings
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" style="color:var(--accent-danger);">
+                        🚪 Logout
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <!-- Not Logged In -->
+            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Login</a>
+            <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-sm">Sign Up</a>
+            {% endif %}
+
+            <!-- Mobile Menu Button -->
+            <button class="mobile-menu-btn" aria-label="Menu">☰</button>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Search (hidden by default) -->
+<div class="mobile-search">
+    <input type="text" placeholder="Search movies, actors..." id="mobileSearchInput">
+</div>

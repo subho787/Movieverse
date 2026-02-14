@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome to MovieVerse - Setup{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/onboarding.css') }}">
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="onboarding-page">
+    <div class="onboarding-bg">
+        <div class="onboarding-bg-shape"></div>
+        <div class="onboarding-bg-shape"></div>
+        <div class="onboarding-bg-shape"></div>
+    </div>
+
+    <div class="onboarding-container">
+        <span class="onboarding-skip">Skip Setup →</span>
+
+        <div class="onboarding-card">
+            <!-- Progress Bar -->
+            <div class="onboarding-progress">
+                <div class="onboarding-progress-fill" style="width:25%"></div>
+            </div>
+
+            <!-- Step Indicators -->
+            <div class="onboarding-steps-indicator">
+                <div class="step-dot active">1</div>
+                <div class="step-connector"></div>
+                <div class="step-dot">2</div>
+                <div class="step-connector"></div>
+                <div class="step-dot">3</div>
+                <div class="step-connector"></div>
+                <div class="step-dot">4</div>
+            </div>
+
+            <!-- Step Contents -->
+            <div class="onboarding-content">
+
+                <!-- Step 1: Language -->
+                <div class="step-content active" id="step1">
+                    <h2 class="onboarding-step-title">🌐 Choose Your Language</h2>
+                    <p class="onboarding-step-desc">Select the language you want to browse MovieVerse in.</p>
+
+                    <div class="language-options">
+                        <div class="language-option selected" data-lang="English">
+                            <input type="radio" name="web_lang" value="English" checked>
+                            <span class="lang-icon">🇬🇧</span>
+                            <span class="lang-name">English</span>
+                            <span class="lang-native">English</span>
+                            <span class="check-mark">✓</span>
+                        </div>
+                        <div class="language-option" data-lang="Bengali">
+                            <input type="radio" name="web_lang" value="Bengali">
+                            <span class="lang-icon">🇧🇩</span>
+                            <span class="lang-name">Bengali</span>
+                            <span class="lang-native">বাংলা</span>
+                            <span class="check-mark">✓</span>
+                        </div>
+                        <div class="language-option" data-lang="Hindi">
+                            <input type="radio" name="web_lang" value="Hindi">
+                            <span class="lang-icon">🇮🇳</span>
+                            <span class="lang-name">Hindi</span>
+                            <span class="lang-native">हिन्दी</span>
+                            <span class="check-mark">✓</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Favorite Actors -->
+                <div class="step-content" id="step2">
+                    <h2 class="onboarding-step-title">🎭 Who Are Your Favorite Actors?</h2>
+                    <p class="onboarding-step-desc">Select actors you love. This helps us recommend movies for you!</p>
+
+                    <div class="actor-chips">
+                        {% for actor in ['Shah Rukh Khan', 'Salman Khan', 'Aamir Khan', 'Akshay Kumar', 'Ranveer Singh',
+                                          'Ranbir Kapoor', 'Deepika Padukone', 'Priyanka Chopra', 'Alia Bhatt',
+                                          'Leonardo DiCaprio', 'Tom Hanks', 'Scarlett Johansson', 'Robert Downey Jr.',
+                                          'Christian Bale', 'Morgan Freeman', 'Shakib Khan', 'Jaya Ahsan',
+                                          'Dev', 'Prosenjit Chatterjee', 'Mithun Chakraborty'] %}
+                        <div class="actor-chip" data-actor="{{ actor }}">{{ actor }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="custom-actor-input">
+                        <input type="text" placeholder="Add another actor..." class="form-control">
+                        <button type="button" class="btn btn-secondary btn-sm btn-add-actor">+ Add</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Movie Language Preferences -->
+                <div class="step-content" id="step3">
+                    <h2 class="onboarding-step-title">🌍 What Movie Languages Do You Prefer?</h2>
+                    <p class="onboarding-step-desc">Select all languages you enjoy watching movies in.</p>
+
+                    <div class="movie-lang-grid">
+                        {% for lang in ['English', 'Bengali', 'Hindi', 'Tamil', 'Telugu', 'Malayalam', 'Kannada', 'Marathi', 'Punjabi', 'Gujarati'] %}
+                        <div class="movie-lang-option {{ 'selected' if lang == 'English' else '' }}" data-lang="{{ lang }}">
+                            <div class="movie-lang-check">✓</div>
+                            <span class="movie-lang-label">{{ lang }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Step 4: Genre Preferences -->
+                <div class="step-content" id="step4">
+                    <h2 class="onboarding-step-title">🎬 What Genres Do You Love?</h2>
+                    <p class="onboarding-step-desc">Pick your favorite genres for personalized recommendations.</p>
+
+                    <div class="genre-grid">
+                        {% for genre_info in [
+                            ('Action', '💥'), ('Comedy', '😂'), ('Drama', '🎭'),
+                            ('Horror', '👻'), ('Thriller', '🔪'), ('Romance', '❤️'),
+                            ('Sci-Fi', '🚀'), ('Fantasy', '🧙'), ('Animation', '🎨'),
+                            ('Documentary', '📹'), ('Mystery', '🔍'), ('Adventure', '🗺️'),
+                            ('Crime', '🔫'), ('Musical', '🎵'), ('War', '⚔️'),
+                            ('Western', '🤠'), ('Biography', '📖'), ('Sport', '⚽')
+                        ] %}
+                        <div class="genre-option" data-genre="{{ genre_info[0] }}">
+                            <span class="genre-icon">{{ genre_info[1] }}</span>
+                            <span class="genre-name">{{ genre_info[0] }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="onboarding-nav">
+                <button class="btn btn-ghost btn-prev" style="visibility:hidden;">← Previous</button>
+                <button class="btn btn-primary ripple btn-next">Next →</button>
+                <button class="btn btn-primary ripple btn-finish" style="display:none;">🎬 Let's Go!</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/onboarding.js') }}"></script>
+{% endblock %}

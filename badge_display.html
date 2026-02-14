@@ -1,0 +1,87 @@
+<!-- Badge Display Component -->
+
+{% macro render_badge(badge_type, size='normal') %}
+{% if badge_type and badge_type != 'none' %}
+<span class="badge badge-{{ badge_type }} {% if size == 'large' %}badge-large{% endif %}">
+    {% if badge_type == 'golden' %}
+    🥇 Golden
+    {% elif badge_type == 'silver' %}
+    🥈 Silver
+    {% elif badge_type == 'bronze' %}
+    🥉 Bronze
+    {% endif %}
+</span>
+{% endif %}
+{% endmacro %}
+
+
+{% macro render_badge_icon(badge_type) %}
+{% if badge_type == 'golden' %}🥇{% elif badge_type == 'silver' %}🥈{% elif badge_type == 'bronze' %}🥉{% else %}{% endif %}
+{% endmacro %}
+
+
+{% macro badge_info_card(badge_info) %}
+{% if badge_info %}
+<div class="card" style="border-color:
+    {% if badge_info.current_badge == 'golden' %}rgba(247,208,0,0.5){% elif badge_info.current_badge == 'silver' %}rgba(192,192,192,0.5){% elif badge_info.current_badge == 'bronze' %}rgba(205,127,50,0.4){% else %}var(--border-color){% endif %};">
+    <div class="card-header">
+        <h5>🏅 Your Badge Status</h5>
+    </div>
+    <div class="card-body">
+        <div style="text-align:center;margin-bottom:16px;">
+            {% if badge_info.current_badge and badge_info.current_badge != 'none' %}
+            <div class="badge-award-animation" style="font-size:3rem;margin-bottom:8px;">
+                {{ render_badge_icon(badge_info.current_badge) }}
+            </div>
+            <div style="font-weight:700;font-size:1.1rem;" class="username-{{ badge_info.current_badge }}">
+                {{ badge_info.current_badge|capitalize }} Badge Holder
+            </div>
+            {% else %}
+            <div style="font-size:2.5rem;margin-bottom:8px;opacity:0.3;">🏅</div>
+            <div style="color:var(--text-muted);">No Badge Yet</div>
+            {% endif %}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+            <div style="text-align:center;padding:10px;background:var(--bg-tertiary);border-radius:8px;">
+                <div style="font-size:1.4rem;font-weight:800;color:var(--text-primary);">{{ badge_info.weekly_reviews or 0 }}</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Reviews This Week</div>
+            </div>
+            <div style="text-align:center;padding:10px;background:var(--bg-tertiary);border-radius:8px;">
+                <div style="font-size:1.4rem;font-weight:800;color:var(--text-primary);">
+                    {% if badge_info.current_rank %}#{{ badge_info.current_rank }}{% else %}—{% endif %}
+                </div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Current Rank</div>
+            </div>
+        </div>
+
+        <!-- Badge Thresholds -->
+        <div style="font-size:0.8rem;color:var(--text-secondary);">
+            {% if badge_info.reviews_for_gold > 0 %}
+            <div style="margin-bottom:4px;">🥇 Gold: {{ badge_info.reviews_for_gold }} reviews needed</div>
+            {% endif %}
+            {% if badge_info.reviews_for_silver > 0 %}
+            <div style="margin-bottom:4px;">🥈 Silver: {{ badge_info.reviews_for_silver }} reviews needed</div>
+            {% endif %}
+            {% if badge_info.reviews_for_bronze > 0 %}
+            <div>🥉 Bronze: {{ badge_info.reviews_for_bronze }} reviews needed</div>
+            {% endif %}
+        </div>
+
+        <!-- Badge History -->
+        {% if badge_info.badge_history %}
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-color);">
+            <h6 style="font-size:0.85rem;margin-bottom:8px;">Badge History</h6>
+            {% for history in badge_info.badge_history[:5] %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:0.8rem;">
+                <span>{{ render_badge_icon(history.badge_type) }} {{ history.badge_type|capitalize }}</span>
+                <span style="color:var(--text-muted);">{{ history.week_start[:10] }}</span>
+                <span style="color:var(--accent-primary);">{{ history.review_count }} reviews</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ user.full_name or user.username }} - MovieVerse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/movie.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:30px;">
+
+    <!-- Profile Header -->
+    <div class="profile-header {{ user.badge_type + '-profile' if user.badge_type and user.badge_type != 'none' else '' }} {{ user.badge_type + '-shine' if user.badge_type and user.badge_type != 'none' else '' }}">
+        <div class="profile-header-bg"></div>
+        <div class="profile-header-content">
+            <div class="profile-avatar-wrapper">
+                <img class="profile-avatar"
+                     src="{{ url_for('static', filename='uploads/avatars/' + (user.avatar or 'default_avatar.png')) }}"
+                     alt="{{ user.username }}">
+                {% if user.badge_type and user.badge_type != 'none' %}
+                <div class="profile-badge-overlay" data-badge="{{ user.badge_type }}">
+                    {% if user.badge_type == 'golden' %}🥇{% elif user.badge_type == 'silver' %}🥈{% else %}🥉{% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="profile-info">
+                <h2>
+                    <span class="{{ 'username-' + user.badge_type if user.badge_type and user.badge_type != 'none' else '' }}">
+                        {{ user.full_name or user.username }}
+                    </span>
+                    {% if user.badge_type and user.badge_type != 'none' %}
+                    <span class="badge badge-{{ user.badge_type }}">
+                        {% if user.badge_type == 'golden' %}🥇{% elif user.badge_type == 'silver' %}🥈{% else %}🥉{% endif %}
+                        {{ user.badge_type }}
+                    </span>
+                    {% endif %}
+                </h2>
+                <div class="profile-username">@{{ user.username }}</div>
+                {% if user.bio %}
+                <div class="profile-bio">{{ user.bio }}</div>
+                {% endif %}
+
+                <div class="profile-stats-row">
+                    <div class="profile-stat">
+                        <div class="profile-stat-value">{{ reviews|length }}</div>
+                        <div class="profile-stat-label">Reviews</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value">{{ list_counts.watch_later or 0 }}</div>
+                        <div class="profile-stat-label">Watchlist</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value">{{ list_counts.favorite or 0 }}</div>
+                        <div class="profile-stat-label">Favorites</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if is_own_profile %}
+            <div class="profile-actions">
+                <a href="{{ url_for('user.edit_profile') }}" class="btn btn-secondary btn-sm">⚙️ Edit Profile</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Profile Tabs -->
+    <div class="profile-tabs">
+        <div class="profile-tab active" data-tab="reviews">📝 Reviews</div>
+        <div class="profile-tab" data-tab="activity">📊 Activity</div>
+        <div class="profile-tab" data-tab="badges">🏅 Badges</div>
+        {% if is_own_profile %}
+        <div class="profile-tab" data-tab="preferences">⚙️ Preferences</div>
+        {% endif %}
+    </div>
+
+    <!-- Tab: Reviews -->
+    <div class="profile-section active" id="section-reviews">
+        {% if reviews %}
+        {% for review in reviews %}
+        {% from 'components/review_card.html' import render_review %}
+        {{ render_review(review, show_movie=true) }}
+        {% endfor %}
+        {% else %}
+        <div class="text-center" style="padding:40px;">
+            <p class="text-muted">No reviews yet.</p>
+            {% if is_own_profile %}
+            <a href="{{ url_for('movies.movie_list') }}" class="btn btn-primary" style="margin-top:12px;">Browse Movies</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Tab: Activity -->
+    <div class="profile-section" id="section-activity">
+        <div class="activity-grid">
+            <div class="activity-card">
+                <h5>📈 This Week</h5>
+                <div style="text-align:center;padding:16px;">
+                    <div style="font-size:2.5rem;font-weight:800;color:var(--accent-primary);">{{ weekly_activity.review_stats.total_reviews or 0 }}</div>
+                    <div style="font-size:0.85rem;color:var(--text-muted);">Reviews</div>
+                </div>
+            </div>
+            <div class="activity-card">
+                <h5>📅 This Month</h5>
+                <div style="text-align:center;padding:16px;">
+                    <div style="font-size:2.5rem;font-weight:800;color:var(--accent-secondary);">{{ monthly_activity.review_stats.total_reviews or 0 }}</div>
+                    <div style="font-size:0.85rem;color:var(--text-muted);">Reviews</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Genre Preferences -->
+        {% if genre_prefs %}
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><h5>🎬 Genre Preferences</h5></div>
+            <div class="card-body">
+                <div class="genre-bar-chart">
+                    {% set max_count = genre_prefs[0].count if genre_prefs else 1 %}
+                    {% for gp in genre_prefs[:6] %}
+                    <div class="genre-bar" data-count="{{ gp.count }}">
+                        <div class="genre-bar-label">
+                            <span class="genre-bar-name">{{ gp.genre }}</span>
+                            <span class="genre-bar-value">{{ gp.count }} reviews</span>
+                        </div>
+                        <div class="genre-bar-track">
+                            <div class="genre-bar-fill" style="width:0%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if fav_actor %}
+        <div class="card">
+            <div class="card-body text-center">
+                <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:4px;">Most Reviewed Actor</div>
+                <div style="font-size:1.2rem;font-weight:700;color:var(--text-primary);">🎭 {{ fav_actor }}</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Tab: Badges -->
+    <div class="profile-section" id="section-badges">
+        {% if badge_info %}
+        {% from 'components/badge_display.html' import badge_info_card %}
+        {{ badge_info_card(badge_info) }}
+        {% else %}
+        <div class="text-center" style="padding:40px;">
+            <p class="text-muted">Start reviewing movies to earn badges!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Tab: Preferences -->
+    {% if is_own_profile %}
+    <div class="profile-section" id="section-preferences">
+        <div class="card">
+            <div class="card-body">
+                <div style="margin-bottom:12px;"><strong>Language:</strong> {{ user.website_language or 'English' }}</div>
+                <div style="margin-bottom:12px;"><strong>Preferred Genres:</strong> {{ user.preferred_genres or 'Not set' }}</div>
+                <div style="margin-bottom:12px;"><strong>Movie Languages:</strong> {{ user.preferred_movie_languages or 'Not set' }}</div>
+                <div style="margin-bottom:12px;"><strong>Favorite Actors:</strong> {{ user.favorite_actors or 'Not set' }}</div>
+                <div style="margin-bottom:12px;"><strong>Gender:</strong> {{ user.gender or 'Not set' }}</div>
+                <div style="margin-bottom:12px;"><strong>Joined:</strong> {{ user.created_at[:10] if user.created_at else 'N/A' }}</div>
+                <a href="{{ url_for('user.edit_profile') }}" class="btn btn-secondary btn-sm" style="margin-top:12px;">Edit Preferences</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+<script src="{{ url_for('static', filename='js/review.js') }}"></script>
+{% endblock %}

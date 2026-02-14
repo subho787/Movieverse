@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Activity - MovieVerse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:30px;max-width:1000px;">
+
+    <div class="section-header">
+        <h2 class="section-title">📊 My Activity</h2>
+        <div style="display:flex;gap:8px;">
+            <a href="?period=weekly" class="btn {{ 'btn-primary' if period == 'weekly' else 'btn-ghost' }} btn-sm">This Week</a>
+            <a href="?period=monthly" class="btn {{ 'btn-primary' if period == 'monthly' else 'btn-ghost' }} btn-sm">This Month</a>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="activity-grid" style="margin-bottom:30px;">
+        <div class="activity-card">
+            <h5>📝 Reviews</h5>
+            <div style="text-align:center;padding:20px;">
+                <div style="font-size:3rem;font-weight:800;color:var(--accent-primary);">
+                    {{ activity_data.review_stats.total_reviews or 0 }}
+                </div>
+                <div style="color:var(--text-muted);">{{ 'This Week' if period == 'weekly' else 'This Month' }}</div>
+            </div>
+        </div>
+        <div class="activity-card">
+            <h5>⭐ Avg Rating Given</h5>
+            <div style="text-align:center;padding:20px;">
+                <div style="font-size:3rem;font-weight:800;color:var(--accent-warning);">
+                    {{ '%.1f'|format(activity_data.review_stats.avg_rating or 0) }}
+                </div>
+                <div style="color:var(--text-muted);">out of 5</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Genre Chart -->
+    <div class="grid-2" style="margin-bottom:30px;">
+        <div class="card">
+            <div class="card-header"><h5>🎬 Genre Activity</h5></div>
+            <div class="card-body">
+                <div style="height:250px;">
+                    <canvas id="weeklyActivityChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h5>📊 Monthly Breakdown</h5></div>
+            <div class="card-body">
+                <div style="height:250px;">
+                    <canvas id="monthlyReviewChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Genre Preferences -->
+    {% if genre_prefs %}
+    <div class="card" style="margin-bottom:30px;">
+        <div class="card-header"><h5>🎯 Your Genre Preferences</h5></div>
+        <div class="card-body">
+            <div class="genre-bar-chart">
+                {% for gp in genre_prefs[:8] %}
+                <div class="genre-bar" data-count="{{ gp.count }}">
+                    <div class="genre-bar-label">
+                        <span class="genre-bar-name">{{ gp.genre }}</span>
+                        <span class="genre-bar-value">{{ gp.count }} reviews</span>
+                    </div>
+                    <div class="genre-bar-track">
+                        <div class="genre-bar-fill" style="width:0%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if fav_actor %}
+    <div class="card" style="margin-bottom:30px;">
+        <div class="card-body" style="display:flex;align-items:center;gap:16px;">
+            <span style="font-size:2rem;">🎭</span>
+            <div>
+                <div style="font-size:0.8rem;color:var(--text-muted);">Most Reviewed Actor</div>
+                <div style="font-size:1.2rem;font-weight:700;">{{ fav_actor }}</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Reviews -->
+    <div class="card">
+        <div class="card-header"><h5>📝 Recent Reviews</h5></div>
+        <div class="card-body">
+            {% if reviews %}
+            {% for review in reviews[:5] %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-color);">
+                <div>
+                    <a href="{{ url_for('movies.movie_detail', movie_id=review.movie_id) }}" style="font-weight:600;">
+                        {{ review.movie_title }}
+                    </a>
+                    <div style="font-size:0.8rem;color:var(--text-muted);">{{ review.created_at[:10] }}</div>
+                </div>
+                <div class="stars-display" data-rating="{{ review.rating_overall }}" data-max="5" data-show-number="true"></div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-muted text-center">No reviews yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

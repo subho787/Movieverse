@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Compare Movies - MovieVerse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/compare.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/movie.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container compare-page">
+
+    <h2 class="section-title" style="margin-bottom:24px;">⚖️ Compare Movies</h2>
+
+    <!-- Movie Selector -->
+    <div class="compare-selector">
+        <h4 style="margin-bottom:16px;">Select 2-4 Movies to Compare</h4>
+        <form method="POST" action="{{ url_for('compare.compare_movies') }}">
+            <div class="compare-movie-select">
+                {% for i in range(4) %}
+                <div class="compare-slot" id="slot{{ i }}">
+                    <div class="add-icon">+</div>
+                    <div class="add-text">Select Movie {{ i + 1 }}{% if i >= 2 %} (optional){% endif %}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="text-center" style="margin-top:16px;">
+                <button type="button" class="btn btn-primary btn-compare ripple" disabled>Compare (0 selected)</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Comparison Results -->
+    {% if comparison %}
+    <div class="compare-results fade-in-up">
+
+        <!-- Header with Movie Posters -->
+        <div class="compare-table">
+            <div class="compare-table-header" style="grid-template-columns: 150px {% for _ in comparison.movies %}1fr {% endfor %};">
+                <div class="compare-label">Movie</div>
+                {% for movie in comparison.movies %}
+                <div class="compare-movie-header">
+                    <img src="{{ url_for('static', filename='uploads/posters/' + (movie.poster or 'placeholder_poster.jpg')) }}"
+                         alt="{{ movie.title }}">
+                    <h5>{{ movie.title }}</h5>
+                    <div class="tag-group" style="justify-content:center;">
+                        {% for g in movie.genres[:2] %}
+                        <span class="tag" style="font-size:0.65rem;">{{ g }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Comparison Rows -->
+            {% set rows = [
+                ('⭐ Overall', 'overall_rating'),
+                ('📖 Story', 'story_rating'),
+                ('🎭 Acting', 'acting_rating'),
+                ('🎬 Direction', 'direction_rating'),
+                ('🎵 Music', 'music_rating'),
+                ('📝 Reviews', 'review_count'),
+                ('👁 Views', 'view_count'),
+                ('📅 Year', 'release_year'),
+                ('🌐 Language', 'language'),
+                ('🎥 Director', 'director'),
+                ('🏆 Critics', 'critics_rating')
+            ] %}
+
+            {% for label, key in rows %}
+            {% set max_val = comparison.movies|map(attribute=key)|select('number')|max %}
+            <div class="compare-table-row" style="grid-template-columns: 150px {% for _ in comparison.movies %}1fr {% endfor %};">
+                <div class="compare-label">{{ label }}</div>
+                {% for movie in comparison.movies %}
+                <div class="compare-cell {% if movie[key] is number and movie[key] == max_val and max_val > 0 %}compare-winner{% endif %}">
+                    {% if key in ['overall_rating', 'story_rating', 'acting_rating', 'direction_rating', 'music_rating', 'critics_rating'] %}
+                    <div class="compare-rating-bar">
+                        <div class="compare-rating-track">
+                            <div class="compare-rating-fill rating-bar-animate"
+                                 style="width:{{ (movie[key] or 0) / 5 * 100 }}%;background:var(--gradient-primary);"></div>
+                        </div>
+                        <div class="compare-rating-value">{{ '%.1f'|format(movie[key] or 0) }}</div>
+                    </div>
+                    {% elif key in ['review_count', 'view_count'] %}
+                    <strong>{{ movie[key] or 0 }}</strong>
+                    {% else %}
+                    {{ movie[key] or 'N/A' }}
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Radar Chart -->
+        <div class="compare-chart-section" style="margin-top:30px;">
+            <h4 style="margin-bottom:20px;">📊 Rating Comparison Chart</h4>
+            <div style="height:350px;">
+                <canvas id="compareRadarChart"></canvas>
+            </div>
+            {% for movie in comparison.movies %}
+            <div class="compare-movie-data d-none"
+                 data-title="{{ movie.title }}"
+                 data-story="{{ movie.story_rating }}"
+                 data-acting="{{ movie.acting_rating }}"
+                 data-direction="{{ movie.direction_rating }}"
+                 data-music="{{ movie.music_rating }}"
+                 data-overall="{{ movie.overall_rating }}"></div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Movie Selector Modal -->
+<div class="movie-selector-modal" id="movieSelectorModal">
+    <div class="movie-selector-content">
+        <div class="movie-selector-header">
+            <h5>Select a Movie</h5>
+            <button class="close-modal" style="background:transparent;color:var(--text-primary);font-size:1.5rem;cursor:pointer;">×</button>
+        </div>
+        <div class="movie-selector-search">
+            <input type="text" placeholder="Search movies...">
+        </div>
+        <div class="movie-selector-list">
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/compare.js') }}"></script>
+{% endblock %}

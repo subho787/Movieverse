@@ -1,0 +1,127 @@
+<!-- Star Rating Display Component -->
+<!-- Usage: {% include 'components/star_rating.html' %} and call macros -->
+
+{% macro star_display(rating, max=5, size='normal', show_number=true) %}
+<div class="stars-display {% if size == 'large' %}stars-large{% elif size == 'small' %}stars-small{% endif %}"
+     data-rating="{{ rating or 0 }}"
+     data-max="{{ max }}"
+     data-show-number="{{ 'true' if show_number else 'false' }}">
+    {% set full_stars = (rating or 0)|int %}
+    {% set has_half = ((rating or 0) - full_stars) >= 0.3 %}
+    {% set empty_stars = max - full_stars - (1 if has_half else 0) %}
+
+    {% for i in range(full_stars) %}
+    <span class="star filled">★</span>
+    {% endfor %}
+    {% if has_half %}
+    <span class="star half">★</span>
+    {% endif %}
+    {% for i in range(empty_stars|int) %}
+    <span class="star">☆</span>
+    {% endfor %}
+
+    {% if show_number %}
+    <span class="rating-number">{{ '%.1f'|format(rating or 0) }}</span>
+    {% endif %}
+</div>
+{% endmacro %}
+
+
+<!-- Star Rating Input Component (for forms) -->
+{% macro star_input(name, label='', required=false) %}
+<div class="rating-input-item">
+    {% if label %}
+    <label>{{ label }}</label>
+    {% endif %}
+    <div class="star-rating-input" id="starGroup_{{ name }}">
+        {% for val in [5, 4, 3, 2, 1] %}
+        <input type="radio" id="{{ name }}_{{ val }}" name="{{ name }}" value="{{ val }}"
+               {% if required and val == 0 %}required{% endif %}>
+        <label for="{{ name }}_{{ val }}" title="{{ val }} star{{ 's' if val != 1 else '' }}">★</label>
+        {% endfor %}
+    </div>
+</div>
+{% endmacro %}
+
+
+<!-- Detailed Rating Breakdown -->
+{% macro rating_breakdown(story, acting, direction, music, overall) %}
+<div class="rating-breakdown">
+    <div class="breakdown-item">
+        <span class="breakdown-label">Story</span>
+        <div class="breakdown-bar">
+            <div class="breakdown-fill" style="width:{{ (story or 0) / 5 * 100 }}%;background:var(--accent-primary);"></div>
+        </div>
+        <span class="breakdown-value">{{ '%.1f'|format(story or 0) }}</span>
+    </div>
+    <div class="breakdown-item">
+        <span class="breakdown-label">Acting</span>
+        <div class="breakdown-bar">
+            <div class="breakdown-fill" style="width:{{ (acting or 0) / 5 * 100 }}%;background:var(--accent-secondary);"></div>
+        </div>
+        <span class="breakdown-value">{{ '%.1f'|format(acting or 0) }}</span>
+    </div>
+    <div class="breakdown-item">
+        <span class="breakdown-label">Direction</span>
+        <div class="breakdown-bar">
+            <div class="breakdown-fill" style="width:{{ (direction or 0) / 5 * 100 }}%;background:var(--accent-success);"></div>
+        </div>
+        <span class="breakdown-value">{{ '%.1f'|format(direction or 0) }}</span>
+    </div>
+    <div class="breakdown-item">
+        <span class="breakdown-label">Music</span>
+        <div class="breakdown-bar">
+            <div class="breakdown-fill" style="width:{{ (music or 0) / 5 * 100 }}%;background:var(--accent-warning);"></div>
+        </div>
+        <span class="breakdown-value">{{ '%.1f'|format(music or 0) }}</span>
+    </div>
+    <div class="breakdown-item overall">
+        <span class="breakdown-label fw-bold">Overall</span>
+        <div class="breakdown-bar">
+            <div class="breakdown-fill" style="width:{{ (overall or 0) / 5 * 100 }}%;background:var(--gradient-primary);"></div>
+        </div>
+        <span class="breakdown-value fw-bold">{{ '%.1f'|format(overall or 0) }}</span>
+    </div>
+</div>
+
+<style>
+.rating-breakdown { margin: 16px 0; }
+.breakdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.breakdown-label {
+    width: 70px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+.breakdown-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-tertiary);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.breakdown-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+}
+.breakdown-value {
+    width: 30px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: right;
+    flex-shrink: 0;
+}
+.breakdown-item.overall {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+</style>
+{% endmacro %}

@@ -1,0 +1,30 @@
+<!-- Login Popup - Shows every 60 seconds for non-logged users -->
+<div class="login-popup-overlay" id="loginPopup">
+    <div class="login-popup">
+        <button class="login-popup-close">×</button>
+
+        <div style="margin-bottom:16px;">
+            <span style="font-size:3rem;">🎬</span>
+        </div>
+
+        <h3 class="gradient-text-animate">Join MovieVerse!</h3>
+
+        <p style="color:var(--text-secondary);font-size:0.95rem;line-height:1.6;">
+            Login or sign up to unlock all features — write reviews, vote in polls,
+            earn badges, and get personalized recommendations!
+        </p>
+
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px;">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary ripple" style="width:100%;">
+                🔑 Login
+            </a>
+            <a href="{{ url_for('auth.signup') }}" class="btn btn-secondary ripple" style="width:100%;">
+                ✨ Create Account
+            </a>
+        </div>
+
+        <div style="margin-top:16px;font-size:0.8rem;color:var(--text-muted);">
+            Free forever • No credit card required
+        </div>
+    </div>
+</div>

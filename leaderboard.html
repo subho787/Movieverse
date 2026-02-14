@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Leaderboard - MovieVerse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+<style>
+.leaderboard-full {
+    max-width: 800px;
+    margin: 0 auto;
+}
+.countdown-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+.countdown-time {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 6px;
+}
+.countdown-unit {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 8px 14px;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--accent-primary);
+}
+.countdown-unit small {
+    font-size: 0.6rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 2px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:30px;">
+
+    <div class="leaderboard-full">
+        <div class="text-center" style="margin-bottom:30px;">
+            <h2 class="gradient-text-animate" style="font-size:2rem;margin-bottom:8px;">🏅 Weekly Leaderboard</h2>
+            <p class="text-muted">Top reviewers compete weekly for Golden, Silver & Bronze badges!</p>
+        </div>
+
+        <!-- Countdown -->
+        <div class="card" style="margin-bottom:24px;">
+            <div class="card-body text-center" style="padding:20px;">
+                <div id="badgeCountdown">
+                    <div class="loading-spinner" style="width:24px;height:24px;margin:8px auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Badge Explanation -->
+        <div class="card" style="margin-bottom:24px;">
+            <div class="card-body">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;">
+                    <div>
+                        <div style="font-size:2rem;">🥇</div>
+                        <div class="username-golden" style="font-weight:700;">Golden Badge</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">#1 Reviewer of the Week</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Glowing golden username</div>
+                    </div>
+                    <div>
+                        <div style="font-size:2rem;">🥈</div>
+                        <div class="username-silver" style="font-weight:700;">Silver Badge</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">#2 Reviewer of the Week</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Silver shimmering username</div>
+                    </div>
+                    <div>
+                        <div style="font-size:2rem;">🥉</div>
+                        <div class="username-bronze" style="font-weight:700;">Bronze Badge</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">#3 Reviewer of the Week</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Bronze styled username</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="card">
+            <div class="card-header">
+                <h5>📊 This Week's Rankings</h5>
+            </div>
+            <div class="card-body">
+                <div id="leaderboardContainer">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User's Own Badge -->
+        {% if session.get('user_id') %}
+        <div style="margin-top:24px;">
+            <div class="card">
+                <div class="card-header"><h5>🏅 Your Badge Status</h5></div>
+                <div class="card-body" id="userBadgeInfo">
+                    <div class="loading-spinner" style="width:24px;height:24px;margin:16px auto;"></div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- CTA -->
+        <div class="text-center" style="margin-top:30px;">
+            <p class="text-muted">Write reviews to climb the leaderboard!</p>
+            <a href="{{ url_for('movies.movie_list') }}" class="btn btn-primary">🎥 Browse Movies</a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/leaderboard.js') }}"></script>
+<script>
+{% if session.get('user_id') %}
+// Load user badge info
+fetch('/api/user/badge-info')
+    .then(r => r.json())
+    .then(data => {
+        const el = document.getElementById('userBadgeInfo');
+        if (!el) return;
+
+        let badgeEmoji = '';
+        let badgeClass = '';
+        if (data.current_badge === 'golden') { badgeEmoji = '🥇'; badgeClass = 'username-golden'; }
+        else if (data.current_badge === 'silver') { badgeEmoji = '🥈'; badgeClass = 'username-silver'; }
+        else if (data.current_badge === 'bronze') { badgeEmoji = '🥉'; badgeClass = 'username-bronze'; }
+
+        el.innerHTML = `
+            <div style="text-align:center;">
+                ${data.current_badge && data.current_badge !== 'none' ?
+                    `<div style="font-size:3rem;margin-bottom:8px;">${badgeEmoji}</div>
+                     <div class="${badgeClass}" style="font-size:1.2rem;font-weight:700;">${data.current_badge.charAt(0).toUpperCase() + data.current_badge.slice(1)} Badge Holder</div>` :
+                    `<div style="font-size:2rem;opacity:0.3;margin-bottom:8px;">🏅</div>
+                     <div style="color:var(--text-muted);">No badge yet</div>`
+                }
+                <div style="margin-top:16px;display:flex;justify-content:center;gap:20px;">
+                    <div>
+                        <div style="font-size:1.5rem;font-weight:800;color:var(--accent-primary);">${data.weekly_reviews || 0}</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Reviews This Week</div>
+                    </div>
+                    <div>
+                        <div style="font-size:1.5rem;font-weight:800;">${data.current_rank ? '#' + data.current_rank : '—'}</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">Your Rank</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).catch(() => {});
+{% endif %}
+</script>
+{% endblock %}

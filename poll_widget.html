@@ -1,0 +1,82 @@
+<!-- Poll Widget Component -->
+
+{% macro render_poll(poll, user_voted_option=none) %}
+{% if poll %}
+<div class="poll-widget" id="pollWidget">
+    <h5 style="margin-bottom:16px;">{{ poll.question }}</h5>
+
+    {% for option in poll.options %}
+    <div class="poll-option {% if user_voted_option == option.id %}voted{% endif %}"
+         data-option-id="{{ option.id }}"
+         {% if not user_voted_option %}
+         onclick="votePoll({{ poll.id }}, {{ option.id }})"
+         style="cursor:pointer;"
+         {% endif %}>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="poll-option-text" style="font-size:0.9rem;font-weight:500;color:var(--text-primary);">
+                {% if option.movie_poster %}
+                <img src="{{ url_for('static', filename='uploads/posters/' + option.movie_poster) }}"
+                     alt="" style="width:24px;height:32px;border-radius:3px;object-fit:cover;vertical-align:middle;margin-right:6px;">
+                {% endif %}
+                {{ option.option_text }}
+            </span>
+            <span style="font-size:0.8rem;color:var(--text-muted);">
+                {{ option.vote_count }} vote{{ 's' if option.vote_count != 1 else '' }}
+            </span>
+        </div>
+
+        <div class="poll-bar" style="height:6px;background:var(--bg-tertiary);border-radius:3px;overflow:hidden;">
+            <div class="poll-bar-fill rating-bar-animate" style="
+                height:100%;
+                border-radius:3px;
+                width:{% if poll.total_votes > 0 %}{{ (option.vote_count / poll.total_votes * 100)|round(1) }}%{% else %}0%{% endif %};
+                background:{% if user_voted_option == option.id %}var(--gradient-primary){% else %}var(--accent-primary){% endif %};
+                transition:width 0.6s ease;
+            "></div>
+        </div>
+
+        <div style="text-align:right;font-size:0.75rem;color:var(--text-muted);margin-top:4px;">
+            {% if poll.total_votes > 0 %}
+            {{ (option.vote_count / poll.total_votes * 100)|round(1) }}%
+            {% else %}
+            0%
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-color);font-size:0.8rem;color:var(--text-muted);">
+        <span>Total: {{ poll.total_votes }} votes</span>
+        {% if user_voted_option %}
+        <span style="color:var(--accent-success);">✓ You voted</span>
+        {% else %}
+        <span>Click to vote</span>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="text-center p-3">
+    <p class="text-muted">No active poll right now.</p>
+</div>
+{% endif %}
+{% endmacro %}
+
+<style>
+.poll-option {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    margin-bottom: 10px;
+    transition: all var(--transition-fast);
+    background: var(--bg-tertiary);
+}
+.poll-option:hover:not(.voted) {
+    border-color: var(--accent-primary);
+    background: var(--bg-card-hover);
+}
+.poll-option.voted {
+    border-color: var(--accent-primary);
+    background: rgba(124, 106, 239, 0.08);
+}
+</style>

@@ -1,0 +1,148 @@
+<!-- Site Footer -->
+<footer class="site-footer">
+    <div class="container">
+
+        <!-- Main Footer Grid -->
+        <div class="footer-main">
+
+            <!-- About Column -->
+            <div class="footer-about">
+                <div class="footer-logo">🎬 MovieVerse</div>
+                <p>
+                    Your ultimate destination for movie reviews, ratings, and recommendations.
+                    Discover new films, share your opinions, and connect with fellow movie enthusiasts.
+                </p>
+                <div class="footer-social">
+                    <a href="https://facebook.com" target="_blank" title="Facebook">📘</a>
+                    <a href="https://twitter.com" target="_blank" title="Twitter">🐦</a>
+                    <a href="https://instagram.com" target="_blank" title="Instagram">📸</a>
+                    <a href="https://youtube.com" target="_blank" title="YouTube">▶️</a>
+                    <a href="https://github.com" target="_blank" title="GitHub">💻</a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="footer-column">
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('main.index') }}"><span class="icon">→</span> Home</a></li>
+                    <li><a href="{{ url_for('movies.movie_list') }}"><span class="icon">→</span> Movies</a></li>
+                    <li><a href="{{ url_for('compare.compare_movies') }}"><span class="icon">→</span> Compare Movies</a></li>
+                    <li><a href="{{ url_for('api.leaderboard') }}"><span class="icon">→</span> Leaderboard</a></li>
+                    {% if session.get('user_id') %}
+                    <li><a href="{{ url_for('user.profile') }}"><span class="icon">→</span> My Profile</a></li>
+                    <li><a href="{{ url_for('watchlist.watchlist') }}"><span class="icon">→</span> Watchlist</a></li>
+                    {% else %}
+                    <li><a href="{{ url_for('auth.login') }}"><span class="icon">→</span> Login</a></li>
+                    <li><a href="{{ url_for('auth.signup') }}"><span class="icon">→</span> Sign Up</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Genres -->
+            <div class="footer-column">
+                <h4>Genres</h4>
+                <ul class="footer-links">
+                    <li><a href="/filter?genre=Action"><span class="icon">→</span> Action</a></li>
+                    <li><a href="/filter?genre=Comedy"><span class="icon">→</span> Comedy</a></li>
+                    <li><a href="/filter?genre=Drama"><span class="icon">→</span> Drama</a></li>
+                    <li><a href="/filter?genre=Horror"><span class="icon">→</span> Horror</a></li>
+                    <li><a href="/filter?genre=Thriller"><span class="icon">→</span> Thriller</a></li>
+                    <li><a href="/filter?genre=Romance"><span class="icon">→</span> Romance</a></li>
+                    <li><a href="/filter?genre=Sci-Fi"><span class="icon">→</span> Sci-Fi</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact & Map -->
+            <div class="footer-column">
+                <h4>Contact Us</h4>
+                <div class="footer-contact-item">
+                    <div class="footer-contact-icon">📍</div>
+                    <div class="footer-contact-info">
+                        <h6>Location</h6>
+                        <p>Dhaka, Bangladesh</p>
+                    </div>
+                </div>
+                <div class="footer-contact-item">
+                    <div class="footer-contact-icon">📧</div>
+                    <div class="footer-contact-info">
+                        <h6>Email</h6>
+                        <p>contact@movieverse.com</p>
+                    </div>
+                </div>
+                <div class="footer-contact-item">
+                    <div class="footer-contact-icon">📞</div>
+                    <div class="footer-contact-info">
+                        <h6>Phone</h6>
+                        <p>+880 1XXX-XXXXXX</p>
+                    </div>
+                </div>
+                <!-- Google Map Embed -->
+                <div class="footer-map">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d233668.38703692978!2d90.27923710646498!3d23.780573258035898!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b8b087026b81%3A0x8fa563b5e1e5c4f2!2sDhaka%2C%20Bangladesh!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd"
+                        allowfullscreen="" loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div class="footer-team">
+            <h4>👥 Our Team</h4>
+            <div class="team-grid">
+                <div class="team-member hover-lift">
+                    <div class="team-member-avatar">M1</div>
+                    <div class="team-member-name">Member 1</div>
+                    <div class="team-member-role">Lead Developer</div>
+                </div>
+                <div class="team-member hover-lift">
+                    <div class="team-member-avatar">M2</div>
+                    <div class="team-member-name">Member 2</div>
+                    <div class="team-member-role">Backend Developer</div>
+                </div>
+                <div class="team-member hover-lift">
+                    <div class="team-member-avatar">M3</div>
+                    <div class="team-member-name">Member 3</div>
+                    <div class="team-member-role">Frontend Developer</div>
+                </div>
+                <div class="team-member hover-lift">
+                    <div class="team-member-avatar">M4</div>
+                    <div class="team-member-name">Member 4</div>
+                    <div class="team-member-role">UI/UX Designer</div>
+                </div>
+                <div class="team-member hover-lift">
+                    <div class="team-member-avatar">M5</div>
+                    <div class="team-member-name">Member 5</div>
+                    <div class="team-member-role">Data & Testing</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Details -->
+        <div class="footer-project">
+            <h5>🛠️ Project Details</h5>
+            <p class="text-muted" style="font-size:0.85rem;margin-bottom:12px;">
+                Built with love for our CSE Project • Semester Final
+            </p>
+            <div class="tech-stack">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">Flask</span>
+                <span class="tech-tag">SQLite</span>
+                <span class="tech-tag">Jinja2</span>
+                <span class="tech-tag">NumPy</span>
+                <span class="tech-tag">Pandas</span>
+                <span class="tech-tag">Chart.js</span>
+                <span class="tech-tag">HTML5</span>
+                <span class="tech-tag">CSS3</span>
+                <span class="tech-tag">JavaScript</span>
+            </div>
+        </div>
+
+        <!-- Copyright -->
+        <div class="footer-bottom">
+            <p>© 2025 <a href="{{ url_for('main.index') }}">MovieVerse</a>. All rights reserved. Made with ❤️ in Bangladesh.</p>
+        </div>
+    </div>
+</footer>
